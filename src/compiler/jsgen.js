@@ -983,7 +983,7 @@ class JSGenerator {
             return new TypedInput(`distance(${this.descendInput(node.target).asString()})`, TYPE_NUMBER);
         case 'sensing.hour':
             return new TypedInput(`(new Date().getHours())`, TYPE_NUMBER);
-        case 'sensing.minute':v
+        case 'sensing.minute':
             return new TypedInput(`(new Date().getMinutes())`, TYPE_NUMBER);
         case 'sensing.month':
             return new TypedInput(`(new Date().getMonth() + 1)`, TYPE_NUMBER);

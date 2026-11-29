@@ -2591,6 +2591,7 @@ class ScriptTreeGenerator {
         return this.script;
     }
 }
+}
 
 class IRGenerator {
     constructor (thread) {
