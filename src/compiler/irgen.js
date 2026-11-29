@@ -872,6 +872,49 @@ class ScriptTreeGenerator {
             return {
                 kind: 'sensing.daysSince2000'
             };
+        case 'sensing_dayssince':
+            return {
+                kind: 'sensing.daysSince'
+            };
+        case 'sensing_since':
+            switch (block.fields.CURRENTMENU.value.toLowerCase()) {
+            case 'year':
+                return {
+                    kind: 'sensing.since.year'
+                };
+            case 'month':
+                return {
+                    kind: 'sensing.since.month'
+                };
+            case 'week':
+                return {
+                    kind: 'sensing.since.week'
+                };
+            case 'day':
+                return {
+                    kind: 'sensing.since.day'
+                };
+            case 'hour':
+                return {
+                    kind: 'sensing.since.hour'
+                };
+            case 'minute':
+                return {
+                    kind: 'sensing.since.minute'
+                };
+            case 'second':
+                return {
+                    kind: 'sensing.since.second'
+                };
+            case 'millisecond':
+                return {
+                    kind: 'sensing.since.millisecond'
+                };
+
+            return {
+                kind: 'constant',
+                value: 0
+            };
         case 'sensing_distanceto':
             return {
                 kind: 'sensing.distance',

@@ -112,6 +112,7 @@ class Scratch3SensingBlocks {
             sensing_getxyoftouchingsprite: this.getXYOfTouchingSprite,
 
             sensing_dayssince: this.daysSince,
+            sensing_since: this.since,
             sensing_pausetimer: this.pauseTimer,
             sensing_resumetimer: this.resumeTimer,
             sensing_istimerpaused: this.pausedTimer,
@@ -333,6 +334,12 @@ class Scratch3SensingBlocks {
             },
             sensing_dayssince2000: {
                 getId: () => 'dayssince2000'
+            },
+            sensing_since: {
+                // This is different from the default toolbox xml id in order to support
+                // importing multiple monitors from the same opcode from sb2 files,
+                // something that is not currently supported in scratch 3.
+                getId: (_, fields) => getMonitorIdForBlockWithArgs('since', fields) // _${param}`
             },
             sensing_current: {
                 // This is different from the default toolbox xml id in order to support
@@ -592,6 +599,39 @@ class Scratch3SensingBlocks {
         let mSecsSinceStart = today.valueOf() - start.valueOf();
         mSecsSinceStart += ((today.getTimezoneOffset() - dstAdjust) * 60 * 1000);
         return mSecsSinceStart / msPerDay;
+    }
+
+    since (args) {
+        const timeMeasurement = args.CURRENTMENU;
+        const msPer = _changeMSBasedOffTime(timeMeasurement);
+        const start = new Date(args.year, 0, 1); // Months are 0-indexed.
+        const today = new Date();
+        const dstAdjust = today.getTimezoneOffset() - start.getTimezoneOffset();
+        let mSecsSinceStart = today.valueOf() - start.valueOf();
+        mSecsSinceStart += ((today.getTimezoneOffset() - dstAdjust) * 60 * 1000);
+        return mSecsSinceStart / msPer;
+    }
+
+    _changeMSBasedOffTime (measure) {
+        switch (measure) {
+            case 'YEAR':
+                return 12 * 4.35 * 7 * 24 * 60 * 60 * 1000;
+            case 'MONTH':
+                return 4.35 * 7 * 24 * 60 * 60 * 1000;
+            case 'WEEK':
+                return 7 * 24 * 60 * 60 * 1000;
+            default:
+            case 'DAY':
+                return 24 * 60 * 60 * 1000;
+            case 'HOUR':
+                return 60 * 60 * 1000;
+            case 'MINUTE':
+                return 60 * 1000;
+            case 'SECOND':
+                return 1000;
+            case 'MILLISECOND':
+                return 1;
+        }
     }
 
     getLoudness () {

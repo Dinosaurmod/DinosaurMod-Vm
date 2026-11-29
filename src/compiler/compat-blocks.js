@@ -192,7 +192,8 @@ const outputBlocks = [
     'sound_getsoundlength',
     'looks_getWhatBubbleIsDisplaying',
     'looks_getinputofbackdrop',
-    'sensing_online'
+    'sensing_online',
+    'sensing_since'
 ];
 
 module.exports = {
