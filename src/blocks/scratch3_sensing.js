@@ -413,6 +413,28 @@ class Scratch3SensingBlocks {
         }
     }
 
+    _changeMSBasedOffTime (measure) {
+        switch (measure) {
+            case 'YEAR':
+                return 12 * 4.35 * 7 * 24 * 60 * 60 * 1000;
+            case 'MONTH':
+                return 4.35 * 7 * 24 * 60 * 60 * 1000;
+            case 'WEEK':
+                return 7 * 24 * 60 * 60 * 1000;
+            default:
+            case 'DAY':
+                return 24 * 60 * 60 * 1000;
+            case 'HOUR':
+                return 60 * 60 * 1000;
+            case 'MINUTE':
+                return 60 * 1000;
+            case 'SECOND':
+                return 1000;
+            case 'MILLISECOND':
+                return 1;
+        }
+    }
+
     askAndWait (args, util) {
         const _target = util.target;
         return new Promise(resolve => {
@@ -610,28 +632,6 @@ class Scratch3SensingBlocks {
         let mSecsSinceStart = today.valueOf() - start.valueOf();
         mSecsSinceStart += ((today.getTimezoneOffset() - dstAdjust) * 60 * 1000);
         return mSecsSinceStart / msPer;
-    }
-
-    _changeMSBasedOffTime (measure) {
-        switch (measure) {
-            case 'YEAR':
-                return 12 * 4.35 * 7 * 24 * 60 * 60 * 1000;
-            case 'MONTH':
-                return 4.35 * 7 * 24 * 60 * 60 * 1000;
-            case 'WEEK':
-                return 7 * 24 * 60 * 60 * 1000;
-            default:
-            case 'DAY':
-                return 24 * 60 * 60 * 1000;
-            case 'HOUR':
-                return 60 * 60 * 1000;
-            case 'MINUTE':
-                return 60 * 1000;
-            case 'SECOND':
-                return 1000;
-            case 'MILLISECOND':
-                return 1;
-        }
     }
 
     getLoudness () {
