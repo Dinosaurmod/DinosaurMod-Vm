@@ -261,6 +261,21 @@ class ScriptTreeGenerator {
                 index: index
             };
         }
+        case 'argument_reporter_empty': {
+            const name = block.fields.VALUE.value;
+            // lastIndexOf because multiple parameters with the same name will use the value of the last definition
+            const index = this.script.arguments.lastIndexOf(name);
+            if (index === -1) {
+                return {
+                    kind: 'constant',
+                    value: 'undefined'
+                };
+            }
+            return {
+                kind: 'args.empty',
+                index: index
+            };
+        }
         case 'argument_reporter_number': {
             const name = block.fields.VALUE.value;
             // lastIndexOf because multiple parameters with the same name will use the value of the last definition

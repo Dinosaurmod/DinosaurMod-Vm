@@ -548,6 +548,7 @@ class JSGenerator {
         switch (node.kind) {
         case 'args.boolean':
             return new TypedInput(`toBoolean(p${node.index})`, TYPE_BOOLEAN);
+        case 'args.empty':
         case 'args.color':
         case 'args.number':
         case 'args.stringNumber':

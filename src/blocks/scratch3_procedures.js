@@ -22,6 +22,7 @@ class Scratch3ProcedureBlocks {
             argument_reporter_number: this.argumentReporterNumber,
             argument_reporter_boolean: this.argumentReporterBoolean,
             argument_reporter_color: this.argumentReporterColor,
+            argument_reporter_empty: this.argumentReporterEmpty,
             argument_reporter_command: this.argumentReporterCommand
         };
     }
@@ -128,6 +129,16 @@ class Scratch3ProcedureBlocks {
             // When the parameter is not found in the most recent procedure
             // call, the default is always the hex code: #ff0000.
             return '#ff0000';
+        }
+        return value;
+    }
+
+    argumentReporterEmpty(args, util) {
+        const value = util.getParam(args.VALUE);
+        if (value === null) {
+            // When the parameter is not found in the most recent procedure
+            // call, the default is always 'undefined'.
+            return 'undefined';
         }
         return value;
     }
