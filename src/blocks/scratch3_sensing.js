@@ -625,7 +625,7 @@ class Scratch3SensingBlocks {
 
     since (args) {
         const timeMeasurement = args.CURRENTMENU;
-        const msPer = _changeMSBasedOffTime(timeMeasurement);
+        const msPer = this._changeMSBasedOffTime(timeMeasurement);
         const start = new Date(args.year, 0, 1); // Months are 0-indexed.
         const today = new Date();
         const dstAdjust = today.getTimezoneOffset() - start.getTimezoneOffset();
