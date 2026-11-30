@@ -872,10 +872,6 @@ class ScriptTreeGenerator {
             return {
                 kind: 'sensing.daysSince2000'
             };
-        case 'sensing_dayssince':
-            return {
-                kind: 'sensing.daysSince'
-            };
         case 'sensing_distanceto':
             return {
                 kind: 'sensing.distance',
