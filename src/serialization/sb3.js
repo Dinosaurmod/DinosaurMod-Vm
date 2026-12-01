@@ -1831,7 +1831,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
                     }
                 }
 
-                if (projectOptsComment) runtime.parseProjectOptions(projectOptsComment);
+                if (projectOptsComment && runtime?.parseProjectOptions) runtime.parseProjectOptions(projectOptsComment);
             }
 
             monitorObjects.map(monitorDesc => deserializeMonitor(monitorDesc, runtime, targets, extensions));

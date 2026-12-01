@@ -904,7 +904,7 @@ class VirtualMachine extends EventEmitter {
                 this.editingTarget.fixUpVariableReferences();
             }
 
-            if (wholeProject) {
+            if (wholeProject && this.runtime?.parseProjectOptions) {
                 this.runtime.parseProjectOptions();
             }
 

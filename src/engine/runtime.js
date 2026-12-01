@@ -195,7 +195,7 @@ const ArgumentTypeMap = (() => {
  * and remove an existing cloud variable.
  * These are to be called whenever attempting to create or delete
  * a cloud variable.
- * @param {Object} cloudOptions
+ * @param {object} cloudOptions The options to pass to the cloud variable handler
  * @param {number} cloudOptions.limit Maximum number of cloud variables
  * @return {CloudDataManager} The functions to be used when adding or removing a
  * cloud variable.
@@ -1166,6 +1166,54 @@ class Runtime extends EventEmitter {
     }
 
     /**
+     * Event name for before the sequencer executes a tick.
+     * @const {string}
+     */
+    static get BEFORE_TICK () {
+        return 'BEFORE_TICK'
+    }
+
+    /**
+     * Event name for after the sequencer executes a tick.
+     * @const {string}
+     */
+    static get AFTER_TICK () {
+        return 'AFTER_TICK'
+    }
+
+    /**
+     * Event name for before the sequencer considers a thread to be stepped.
+     * @const {string}
+     */
+    static get BEFORE_THREAD_CONSIDERED () {
+        return 'BEFORE_THREAD_CONSIDERED'
+    }
+
+    /**
+     * Event name for after the sequencer considers a thread to be stepped.
+     * @const {string}
+     */
+    static get AFTER_THREAD_CONSIDERED () {
+        return 'AFTER_THREAD_CONSIDERED'
+    }
+
+    /**
+     * Event name for before the sequencer steps a thread.
+     * @const {string}
+     */
+    static get BEFORE_THREAD_STEP () {
+        return 'BEFORE_THREAD_STEP'
+    }
+
+    /**
+     * Event name for after the sequencer steps a thread.
+     * @const {string}
+     */
+    static get AFTER_THREAD_STEP () {
+        return 'AFTER_THREAD_STEP'
+    }
+
+    /**
      * Event name for sprite renaming.
      * @const {string}
      */
@@ -1576,7 +1624,8 @@ class Runtime extends EventEmitter {
                             name: menuName,
                             variableTypes: [menuInfo.variableType === 'scalar'
                                 ? Variable.SCALAR_TYPE
-                                : menuInfo.variableType]
+                                : menuInfo.variableType],
+                            variable: menuInfo.defaultName
                         } : (menuInfo.isTypeable ?
                             {
                                 type: menuInfo.isNumeric
@@ -1956,6 +2005,7 @@ class Runtime extends EventEmitter {
      * Helper for _convertPlaceholdes which handles variable dropdowns
      * which are a specialized case of block "arguments".
      * @param {object} argInfo Metadata about the variable dropdown
+     * @param {string} placeholder The placeholder name value
      * @return {object} JSON blob for a scratch-blocks variable field.
      * @private
      */
@@ -2031,14 +2081,13 @@ class Runtime extends EventEmitter {
                 // shaped like a hexagon
                 argJSON.check = argInfo.check || argTypeInfo.check;
             }
-            const argShape = argInfo.shape;
+            const argShape = argTypeInfo.shape || argInfo.shape;
             if (argShape) {
                 if (typeof argShape === 'number') argJSON.shape = argShape;
                 else {
                     // assume we are handling a custom shape...
                     // if it doesnt exist it will default to a null input
-                    if (argShape.startsWith('native-')) argJSON.shape = argShape;
-                    else if (!argShape.startsWith('custom-')) argJSON.shape = 'custom-' + argShape;
+                    if (!argShape.startsWith('custom-')) argJSON.shape = 'custom-' + argShape;
                     else argJSON.shape = argShape;
                 }
             }
@@ -2071,6 +2120,7 @@ class Runtime extends EventEmitter {
                         ? Variable.SCALAR_TYPE
                         : menuInfo.variableType];
                     argJSON.variableType = argJSON.variableTypes[0];
+                    argJSON.variable = menuInfo.defaultName;
                     valueName = null;
                     shadowType = null;
                     fieldName = placeholder;
@@ -2371,7 +2421,7 @@ class Runtime extends EventEmitter {
 
     /**
      * registers a custom serializer to allow saving custom data into standard variables
-     * @param {Function} validate validates if a given chunk of data is correctly for this serializer
+     * @param {Function} id The custom type ID to register these for
      * @param {Function} serialize the function to be ran on serialized data in variables.
      * @param {Function} deserialize the function to be ran on serialized data in variables
      */
@@ -3462,7 +3512,7 @@ class Runtime extends EventEmitter {
         const options = this.generateDifferingProjectOptions();
         // TODO: translate
         const text = `Configuration for https://penguinmod.com/\nYou can move, resize, and minimize this comment, but don't edit it by hand. This comment can be deleted to remove the stored settings.\n${ExtendedJSON.stringify(options)}${COMMENT_CONFIG_MAGIC}`;
-        const existingComment = this.findProjectOptionsComment();
+        const existingComment = this?.findProjectOptionsComment();
         if (existingComment) {
             existingComment.text = text;
         } else {
@@ -3844,7 +3894,7 @@ class Runtime extends EventEmitter {
     /**
      * gets a screen, if no screen can be found it will create one
      * @param {string} screen the screen to get
-     * @returns {Object} the screen state object
+     * @returns {object} the screen state object
      */
     getCamera(screen) {
         if (typeof this.cameraStates[screen] !== 'object') {
@@ -3860,7 +3910,7 @@ class Runtime extends EventEmitter {
     /**
      * assign new camera state options
      * @param {string} screen the screen
-     * @param {Object} state the state to apply to the screen
+     * @param {object} state the state to apply to the screen
      * @param {boolean} silent if we should emit an event because of this change
      */
     updateCamera(screen, state, silent) {
@@ -3874,7 +3924,7 @@ class Runtime extends EventEmitter {
         }
         this.cameraStates[screen] = state =
             Object.assign(this.cameraStates[screen], state);
-        if (!silent ?? state.silent) this.emitCameraChanged(screen);
+        if (!(silent ?? state.silent)) this.emitCameraChanged(screen);
     }
     emitCameraChanged(screen) {
         for (let i = 0; i < this.targets.length; i++)
