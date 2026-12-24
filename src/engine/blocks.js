@@ -32,7 +32,7 @@ class Blocks {
          * Keys are block IDs, values are metadata about the block.
          * @type {Object.<string, Object>}
          */
-        this._blocks = Object.create(null);
+        this._blocks = {};
 
         /**
          * All top-level scripts in the workspace.
@@ -52,24 +52,24 @@ class Blocks {
              * Cache block inputs by block id
              * @type {object.<string, !Array.<object>>}
              */
-            inputs: Object.create(null),
+            inputs: {},
             /**
              * Cache procedure Param Names by block id
              * @type {object.<string, ?Array.<string>>}
              */
-            procedureParamNames: Object.create(null),
+            procedureParamNames: {},
             /**
              * Cache procedure definitions by block id
              * @type {object.<string, ?string>}
              */
-            procedureDefinitions: Object.create(null),
+            procedureDefinitions: {},
 
             /**
              * A cache for execute to use and store on. Only available to
              * execute.
              * @type {object.<string, object>}
              */
-            _executeCached: Object.create(null),
+            _executeCached: {},
 
             /**
              * A cache of block IDs and targets to start threads on as they are
@@ -82,7 +82,7 @@ class Blocks {
              * A cache of hat opcodes to collection of theads to execute.
              * @type {object.<string, object>}
              */
-            scripts: Object.create(null),
+            scripts: {},
 
             /**
              * tw: A cache of top block (usually hat, but not always) opcodes to compiled scripts.
@@ -385,7 +385,7 @@ class Blocks {
 
     duplicate () {
         const newBlocks = new Blocks(this.runtime, this.forceNoGlow);
-        newBlocks._blocks = Object.assign(Object.create(null), Clone.simple(this._blocks));
+        newBlocks._blocks = Clone.simple(this._blocks);
         newBlocks._scripts = Clone.simple(this._scripts);
         return newBlocks;
     }
@@ -634,14 +634,14 @@ class Blocks {
      * Reset all runtime caches.
      */
     resetCache () {
-        this._cache.inputs = Object.create(null);
-        this._cache.procedureParamNames = Object.create(null);
-        this._cache.procedureDefinitions = Object.create(null);
-        this._cache._executeCached = Object.create(null);
+        this._cache.inputs = {};
+        this._cache.procedureParamNames = {};
+        this._cache.procedureDefinitions = {};
+        this._cache._executeCached = {};
         this._cache._monitored = null;
-        this._cache.scripts = Object.create(null);
-        this._cache.compiledScripts = Object.create(null);
-        this._cache.compiledProcedures = Object.create(null);
+        this._cache.scripts = {};
+        this._cache.compiledScripts = {};
+        this._cache.compiledProcedures = {};
         this._cache.proceduresPopulated = false;
     }
 
