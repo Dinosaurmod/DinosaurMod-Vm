@@ -8,6 +8,8 @@
 
     const BlockType = require('../../extension-support/block-type');
     const ArgumentType = require('../../extension-support/argument-type');
+    const TargetType = require('../../extension-support/target-type');
+    
   const Cast = require('../../util/cast');
 
   let hideLegacyBlocks = true;
