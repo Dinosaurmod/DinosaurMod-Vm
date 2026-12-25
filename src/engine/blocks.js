@@ -285,7 +285,7 @@ class Blocks {
         }
 
         for (const id in this._blocks) {
-            if (!(id in this._blocks)) continue;
+            if (!this._blocks.hasOwnProperty(id)) continue;
             const block = this._blocks[id];
             if (block.opcode === 'procedures_definition' || block.opcode === 'procedures_definition_return') {
                 // tw: make sure that populateProcedureCache is kept up to date with this method
@@ -322,7 +322,7 @@ class Blocks {
         }
 
         for (const id in this._blocks) {
-            if (!(id in this._blocks)) continue;
+            if (!this._blocks.hasOwnProperty(id)) continue;
             const block = this._blocks[id];
             if (block.opcode === 'procedures_prototype' &&
                 block.mutation.proccode === name) {
@@ -355,7 +355,7 @@ class Blocks {
             return;
         }
         for (const id in this._blocks) {
-            if (!(id in this._blocks)) continue;
+            if (!this._blocks.hasOwnProperty(id)) continue;
             const block = this._blocks[id];
 
             if (block.opcode === 'procedures_prototype') {
@@ -456,7 +456,7 @@ class Blocks {
             break;
         case 'delete':
             // Don't accept delete events for missing blocks
-            if (!(e.blockId in this._blocks)) return;
+            if (!this._blocks.hasOwnProperty(e.blockId)) return;
 
             // Don't accept delete events for most shadow blocks.
             const block = this._blocks[e.blockId];
@@ -662,7 +662,7 @@ class Blocks {
     createBlock (block) {
         // Does the block already exist?
         // Could happen, e.g., for an unobscured shadow.
-        if (block.id in this._blocks) {
+        if (this._blocks.hasOwnProperty(block.id)) {
             return;
         }
         // Create new block.
@@ -831,7 +831,7 @@ class Blocks {
      * @param {!object} e Blockly move event to be processed
      */
     moveBlock (e) {
-        if (!(e.id in this._blocks)) {
+        if (!this._blocks.hasOwnProperty(e.id)) {
             return;
         }
 
