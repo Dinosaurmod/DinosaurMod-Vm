@@ -19,14 +19,13 @@ const xmlEscape = function (unsafe) {
             return unsafe;
         }
     }
-    return unsafe.replace(/[\x00-\x08\x0B\x0E-\x1F<'&">\uD800-\uDFFF\uFFFE\uFFFF]/g, c => {
+    return unsafe.replace(/[<>&'"]/g, c => {
         switch (c) {
         case '<': return '&lt;';
         case '>': return '&gt;';
         case '&': return '&amp;';
         case '\'': return '&apos;';
         case '"': return '&quot;';
-        default: return `&#${c.codePointAt(0)};`;
         }
     });
 };
@@ -34,7 +33,7 @@ const xmlEscape = function (unsafe) {
 /**
  * creates escaped text suitible for attributes
  * @param {string} unsafe the contents to escape
- * @returns {string} escaped contents   
+ * @returns {string} escaped contents
  */
 const escapeAttribute = unsafe => {
     const escaped = xmlEscape(unsafe);

@@ -1307,7 +1307,11 @@ class Blocks {
             if (typeof varType === 'string') {
                 xmlString += ` variabletype="${xmlEscape(varType)}"`;
             }
-            xmlString += `>${xmlEscape(String(blockField.value))}</field>`;
+            let value = blockField.value;
+            if (typeof value === 'string') {
+                value = xmlEscape(blockField.value);
+            }
+            xmlString += `>${value}</field>`;
         }
         // Add blocks connected to the next connection.
         if (block.next) {
@@ -1323,14 +1327,25 @@ class Blocks {
      * @return {string} XML string representing a mutation.
      */
     mutationToXML (mutation) {
-        let mutationString = '<mutation';
+        if (typeof mutation === 'string') return xmlEscape(mutation)
+        let mutationString = `<${mutation.tagName}`;
         for (const prop in mutation) {
-            if (prop === 'children' || prop === 'tagName' || !/^[a-z_][\w-]*$/i.test(prop)) continue;
+            if (prop === 'children' || prop === 'tagName') continue;
+            let mutationValue = (typeof mutation[prop] === 'string') ?
+                xmlEscape(mutation[prop]) : mutation[prop];
+
             // Handle dynamic extension blocks
-            const value = prop === 'blockInfo' ? JSON.stringify(mutation[prop]) : String(mutation[prop]);
-            mutationString += ` ${prop}="${xmlEscape(value)}"`;
+            if (prop === 'blockInfo') {
+                mutationValue = xmlEscape(JSON.stringify(mutation[prop]));
+            }
+
+            mutationString += ` ${prop}="${mutationValue}"`;
         }
-        mutationString += '></mutation>';
+        mutationString += '>';
+        for (let i = 0; i < mutation.children.length; i++) {
+            mutationString += this.mutationToXML(mutation.children[i]);
+        }
+        mutationString += `</${mutation.tagName}>`;
         return mutationString;
     }
 
