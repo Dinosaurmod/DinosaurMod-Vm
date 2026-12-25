@@ -775,7 +775,7 @@ class Scratch3Text2SpeechBlocks {
      * @param  {object} args Block arguments
      */
     setLanguage (args) {
-        this.setCurrentLanguage(Cast.toString(args.LANGUAGE));
+        this.setCurrentLanguage(args.LANGUAGE);
     }
 
     setSpeed (args, util) {

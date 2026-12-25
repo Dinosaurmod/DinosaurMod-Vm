@@ -1319,7 +1319,7 @@ class Runtime extends EventEmitter {
                 }
                 // Collect monitored from package.
                 if (packageObject.getMonitored) {
-                    Object.assign(this.monitorBlockInfo, packageObject.getMonitored());
+                    this.monitorBlockInfo = Object.assign({}, this.monitorBlockInfo, packageObject.getMonitored());
                 }
 
                 this.compilerRegisterExtension(packageName, packageObject);
