@@ -3423,6 +3423,7 @@ class Runtime extends EventEmitter {
 
     findProjectOptionsComment () {
         const target = this.getTargetForStage();
+        if (!target) return null;
         if (!('comments' in target)) return null;
         const comments = target.comments;
         for (const comment of Object.values(comments)) {
@@ -3941,13 +3942,11 @@ class Runtime extends EventEmitter {
      */
     getTargetForStage () {
         if (this._stageTarget) {
-            console.log(this._stageTarget);
             return this._stageTarget;
         }
         for (let i = 0; i < this.targets.length; i++) {
             const target = this.targets[i];
             if (target.isStage) {
-                console.log(target);
                 this._stageTarget = target;
                 return target;
             }

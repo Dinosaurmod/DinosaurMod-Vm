@@ -427,7 +427,7 @@ const getExtensionIdForOpcode = function (opcode) {
 };
 
 /**
- * @param {Runtime} runtime
+ * @param {Runtime} runtime The runtime to check in
  * @returns {Array<string>} runtime -> extensionIDs
  */
 const getExtensionIDs = runtime => runtime._blockInfo
@@ -436,7 +436,7 @@ const getExtensionIDs = runtime => runtime._blockInfo
 
 /**
  * @param {Set<string>|string[]} extensionIDs Project extension IDs
- * @param {Runtime} runtime
+ * @param {Runtime} runtime The runtime to check in
  * @returns {Record<string, string>|null} extension ID -> URL map, or null if no custom extensions.
  */
 const getExtensionURLsToSave = (extensionIDs, runtime) => {
@@ -513,7 +513,7 @@ const serializeBlocks = function (blocks) {
 
 /**
  * @param {unknown} blocks Output of serializeStandaloneBlocks
- * @returns {{blocks: Block[], extensionURLs: Map<string, string>}}
+ * @returns {{blocks: Block[], extensionURLs: Map<string, string>}} The deserialized blocks. includes the extension urls included with those blocks
  */
 const deserializeStandaloneBlocks = blocks => {
     // deep clone to ensure it's safe to modify later
@@ -611,15 +611,7 @@ const serializeSound = function (sound) {
     return obj;
 };
 
-// Using some bugs, it can be possible to get values like undefined, null, or complex objects into
-// variables or lists. This will cause make the project unusable after exporting without JSON editing
-// as it will fail validation in scratch-parser.
-// To avoid this, we'll convert those objects to strings before saving them.
-const isVariableValueSafeForJSON = value => (
-    typeof value === 'number' ||
-    typeof value === 'string' ||
-    typeof value === 'boolean'
-);
+// Serialize custom return types
 const makeSafeForJSON = (runtime, value) => {
     // null and undefined should not be serialized, as they are illegal values
     if (value === null || typeof value === 'undefined')
@@ -633,14 +625,12 @@ const makeSafeForJSON = (runtime, value) => {
                     copy = value.slice();
                 }
                 const {serialize} = runtime.serializers[copy[i].customId];
-                copy[i] = serialize(copy[i]);
-            }
-            if (!isVariableValueSafeForJSON(value[i])) {
-                if (!copy) {
-                    // Only copy the list when needed
-                    copy = value.slice();
-                }
-                copy[i] = `${copy[i]}`;
+                copy[i] = {
+                    customType: true,
+                    typeId: copy[i].customId,
+                    serialized: serialize(copy[i])
+                };
+                continue;
             }
         }
         if (copy) {
@@ -656,18 +646,15 @@ const makeSafeForJSON = (runtime, value) => {
             serialized: serialize(value)
         };
     }
-    if (isVariableValueSafeForJSON(value)) {
-        return value;
-    }
-    return `${value}`;
+
+    return value;
 };
 
 /**
  * Serialize the given variables object.
+ * @param {object} obj The object  to put variables in
+ * @param {!Runtime} runtime The runtime to get custom type serializers from
  * @param {object} variables The variables to be serialized.
- * @return {object} A serialized representation of the variables. They get
- * separated by type to compress the representation of each given variable and
- * reduce duplicate information.
  */
 const serializeVariables = function (obj, runtime, variables) {
     // separate out variables into types at the top level so we don't have
@@ -725,8 +712,8 @@ const serializeComments = function (comments) {
 /**
  * Serialize the given target. Only serialize properties that are necessary
  * for saving and loading this target.
+ * @param {!Runtime} runtime The runtime to get custom serializers from
  * @param {object} target The target to be serialized.
- * @param {Set} extensions A set of extensions to add extension IDs to
  * @return {object} A serialized representation of the given target.
  */
 const serializeTarget = function (runtime, target) {
