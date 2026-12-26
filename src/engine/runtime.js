@@ -3946,6 +3946,7 @@ class Runtime extends EventEmitter {
         }
         for (let i = 0; i < this.targets.length; i++) {
             const target = this.targets[i];
+            console.log(target);
             if (target.isStage) {
                 this._stageTarget = target;
                 return target;
