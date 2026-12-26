@@ -3940,11 +3940,13 @@ class Runtime extends EventEmitter {
      */
     getTargetForStage () {
         if (this._stageTarget) {
+            console.log(this._stageTarget);
             return this._stageTarget;
         }
         for (let i = 0; i < this.targets.length; i++) {
             const target = this.targets[i];
             if (target.isStage) {
+                console.log(target);
                 this._stageTarget = target;
                 return target;
             }
