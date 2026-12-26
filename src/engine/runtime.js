@@ -3433,7 +3433,7 @@ class Runtime extends EventEmitter {
     }
 
     parseProjectOptions (optComment) {
-        const comment = optComment ?? this.findProjectOptionsComment();
+        const comment = optComment ?? this?.findProjectOptionsComment();
         if (!comment) return;
         const lineWithMagic = comment.text.split('\n').find(i => i.endsWith(COMMENT_CONFIG_MAGIC));
         if (!lineWithMagic) {
