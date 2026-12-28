@@ -194,17 +194,17 @@ class Keyboard {
         if (scratchKey === '') return;
         const index = this._keysPressed.indexOf(scratchKey);
 
-        function releaseKeyFunc(idx, key1, key2) {
-            this._keysPressed.splice(idx, 1);
-            if (key1 in this._keyTimestamps) {
-                delete this._keyTimestamps[key2];
+        function releaseKeyFunc(idx, key1, key2, originalThis) {
+            originalThis._keysPressed.splice(idx, 1);
+            if (key1 in originalThis._keyTimestamps) {
+                delete originalThis._keyTimestamps[key2];
             }
 
             // dm: released key stuff
-            this.runtime.emit('KEY_RELEASED', key1);
+            originalThis.runtime.emit('KEY_RELEASED', key1);
             // dm: keep track of released keys
-            this._keysReleased.push(key1);
-            this._keysReleasedOnStep[key1] = this.runtime.frameLoop._stepCounter;
+            originalThis._keysReleased.push(key1);
+            originalThis._keysReleasedOnStep[key1] = originalThis.runtime.frameLoop._stepCounter;
         }
 
         if (data.isDown) {
@@ -223,7 +223,7 @@ class Keyboard {
             }
         } else if (index > -1) {
             // If already present, remove from the list.
-            releaseKeyFunc(index, scratchKey, scratchKey);
+            releaseKeyFunc(index, scratchKey, scratchKey, this);
         }
         // Fix for https://github.com/LLK/scratch-vm/issues/2271
         if (data.hasOwnProperty('keyCode')) {
@@ -233,7 +233,7 @@ class Keyboard {
                 if (lastKeyOfSameCode !== scratchKey) {
                     const indexToUnpress = this._keysPressed.indexOf(lastKeyOfSameCode);
                     if (indexToUnpress !== -1) {
-                        releaseKeyFunc(indexToUnpress, scratchKey, lastKeyOfSameCode);
+                        releaseKeyFunc(indexToUnpress, scratchKey, lastKeyOfSameCode, this);
                     }
                 }
             }
