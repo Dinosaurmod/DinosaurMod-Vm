@@ -117,6 +117,7 @@ class Scratch3SensingBlocks {
             sensing_resumetimer: this.resumeTimer,
             sensing_istimerpaused: this.pausedTimer,
             sensing_settimer: this.setTimer,
+            sensing_keyreleased: this.keyReleased,
         };
     }
 
@@ -203,6 +204,9 @@ class Scratch3SensingBlocks {
     }
     keyHit (args, util) {
         return util.ioQuery('keyboard', 'getKeyIsHit', [args.KEY_OPTION]);
+    }
+    keyReleased (args, util) {
+        return util.ioQuery('keyboard', 'getKeyIsReleased', [args.KEY_OPTION]);
     }
     mouseScrolling (args, util) {
         const delta = util.ioQuery('mouseWheel', 'getScrollDelta');

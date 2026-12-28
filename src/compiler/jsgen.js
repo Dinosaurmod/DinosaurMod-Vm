@@ -594,6 +594,10 @@ class JSGenerator {
 
         case 'keyboard.pressed':
             return new TypedInput(`runtime.ioDevices.keyboard.getKeyIsDown(${this.descendInput(node.key).asSafe()})`, TYPE_BOOLEAN);
+        case 'keyboard.hit':
+            return new TypedInput(`runtime.ioDevices.keyboard.getKeyIsHit(${this.descendInput(node.key).asSafe()})`, TYPE_BOOLEAN);
+        case 'keyboard.released':
+            return new TypedInput(`runtime.ioDevices.keyboard.getKeyIsReleased(${this.descendInput(node.key).asSafe()})`, TYPE_BOOLEAN);
 
         case 'list.contains':
             if (this.isOptimized) {

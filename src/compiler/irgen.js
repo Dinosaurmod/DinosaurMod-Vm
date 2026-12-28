@@ -882,6 +882,16 @@ class ScriptTreeGenerator {
                 kind: 'keyboard.pressed',
                 key: this.descendInputOfBlock(block, 'KEY_OPTION')
             };
+        case 'sensing_keyhit':
+            return {
+                kind: 'keyboard.hit',
+                key: this.descendInputOfBlock(block, 'KEY_OPTION')
+            };
+        case 'sensing_keyreleased':
+            return {
+                kind: 'keyboard.released',
+                key: this.descendInputOfBlock(block, 'KEY_OPTION')
+            };
         case 'sensing_mousedown':
             return {
                 kind: 'mouse.down'

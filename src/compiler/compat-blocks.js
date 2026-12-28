@@ -87,7 +87,8 @@ const statementBlocks = [
     'sensing_settimer',
     'looks_shout',
     'looks_shoutforsecs',
-    'operator_forceBooleanTo'
+    'operator_forceBooleanTo',
+    'event_whenkeyreleased',
 ];
 
 const outputBlocks = [
@@ -193,7 +194,8 @@ const outputBlocks = [
     'looks_getWhatBubbleIsDisplaying',
     'looks_getinputofbackdrop',
     'sensing_online',
-    'sensing_since'
+    'sensing_since',
+    'sensing_keyreleased'
 ];
 
 module.exports = {

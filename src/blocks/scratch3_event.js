@@ -27,6 +27,15 @@ class Scratch3EventBlocks {
             });
         });
 
+        this.runtime.on('KEY_RELEASED', key => {
+            this.runtime.startHats('event_whenkeyreleased', {
+                KEY_OPTION: key
+            });
+            this.runtime.startHats('event_whenkeyreleased', {
+                KEY_OPTION: 'any'
+            });
+        });
+
         this.isStarting = false;
         this.stopEventNeedsInit = true;
         this.runtime.on('PROJECT_START_BEFORE_RESET', () => {
@@ -116,6 +125,9 @@ class Scratch3EventBlocks {
                 restartExistingThreads: false
             },
             event_whenkeyhit: {
+                restartExistingThreads: false
+            },
+            event_whenkeyreleased: {
                 restartExistingThreads: false
             },
             event_whenmousescrolled: {

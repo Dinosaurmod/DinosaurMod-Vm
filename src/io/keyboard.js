@@ -47,6 +47,9 @@ class Keyboard {
         // pm: keep track of hit keys
         this._keysHit = [];
         this._keysHitOnStep = {}; // key: the key pressed, value: the step they were pressed on
+        // dm: keep track of released keys
+        this._keysReleased = [];
+        this._keysReleasedOnStep = {}; // key: the key that was released, value: the step they were released on
         // pm: keep track of how long keys have been pressed for
         this._keyTimestamps = {};
         /**
@@ -71,6 +74,17 @@ class Keyboard {
 
             // replace with the keys that are now pressed
             this._keysHit = newHitKeys;
+
+            const newReleasedKeys = [];
+            for (const key of this._keysReleased) {
+                const stepKeyOn = this._keysReleasedOnStep[key] || -1;
+                if (this.runtime.frameLoop._stepCounter <= stepKeyOn) {
+                    newReleasedKeys.push(key);
+                }
+            }
+
+            // replace with the keys that are now released
+            this._keysReleased = newReleasedKeys;
         });
     }
 
@@ -179,6 +193,20 @@ class Keyboard {
         const scratchKey = scratchKeyCased.length === 1 ? scratchKeyCased.toUpperCase() : scratchKeyCased;
         if (scratchKey === '') return;
         const index = this._keysPressed.indexOf(scratchKey);
+
+        function releaseKeyFunc(idx, key1, key2) {
+            this._keysPressed.splice(idx, 1);
+            if (key1 in this._keyTimestamps) {
+                delete this._keyTimestamps[key2];
+            }
+
+            // dm: released key stuff
+            this.runtime.emit('KEY_RELEASED', key1);
+            // dm: keep track of released keys
+            this._keysReleased.push(key1);
+            this._keysReleasedOnStep[key1] = this.runtime.frameLoop._stepCounter;
+        }
+
         if (data.isDown) {
             // tw: track last pressed key
             this.lastKeyPressed = scratchKeyCased;
@@ -195,10 +223,7 @@ class Keyboard {
             }
         } else if (index > -1) {
             // If already present, remove from the list.
-            this._keysPressed.splice(index, 1);
-            if (scratchKey in this._keyTimestamps) {
-                delete this._keyTimestamps[scratchKey];
-            }
+            releaseKeyFunc(index, scratchKey, scratchKey);
         }
         // Fix for https://github.com/LLK/scratch-vm/issues/2271
         if (data.hasOwnProperty('keyCode')) {
@@ -208,10 +233,7 @@ class Keyboard {
                 if (lastKeyOfSameCode !== scratchKey) {
                     const indexToUnpress = this._keysPressed.indexOf(lastKeyOfSameCode);
                     if (indexToUnpress !== -1) {
-                        this._keysPressed.splice(indexToUnpress, 1);
-                        if (scratchKey in this._keyTimestamps) {
-                            delete this._keyTimestamps[lastKeyOfSameCode];
-                        }
+                        releaseKeyFunc(indexToUnpress, scratchKey, lastKeyOfSameCode);
                     }
                 }
             }
@@ -243,6 +265,19 @@ class Keyboard {
         }
         const scratchKey = this._keyArgToScratchKey(keyArg);
         return this._keysHit.indexOf(scratchKey) > -1;
+    }
+    
+    /**
+     * dm: Get if key was released this tick for a specified key.
+     * @param  {Any} keyArg key argument.
+     * @return {boolean} Was the specified key released?
+     */
+    getKeyIsReleased (keyArg) {
+        if (keyArg === 'any') {
+            return this._keysReleased.length > 0;
+        }
+        const scratchKey = this._keyArgToScratchKey(keyArg);
+        return this._keysReleased.indexOf(scratchKey) > -1;
     }
 
     // tw: expose last pressed key

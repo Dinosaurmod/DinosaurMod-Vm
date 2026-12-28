@@ -350,6 +350,7 @@ class Scratch3LooksBlocks {
         bubbleState.type = type;
         bubbleState.text = this._formatBubbleText(text);
         bubbleState.usageId = uid();
+        this.currentlyDisplayingInBubble[target] = bubbleState.text;
         this._renderBubble(target);
     }
     _percentToRatio (percent) {
