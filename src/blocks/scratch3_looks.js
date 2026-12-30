@@ -202,6 +202,7 @@ class Scratch3LooksBlocks {
     _onTargetWillExit (target) {
         const bubbleState = this._getBubbleState(target);
         if (bubbleState.drawableId && bubbleState.skinId) {
+            delete(this.currentlyDisplayingInBubble[target]);
             this.runtime.renderer.destroyDrawable(bubbleState.drawableId, StageLayering.SPRITE_LAYER);
             this.runtime.renderer.destroySkin(bubbleState.skinId);
             bubbleState.drawableId = null;
@@ -219,6 +220,7 @@ class Scratch3LooksBlocks {
         for (let n = 0; n < this.runtime.targets.length; n++) {
             const bubbleState = this._getBubbleState(this.runtime.targets[n]);
             bubbleState.text = '';
+            this.currentlyDisplayingInBubble[target] = bubbleState.text;
             this._onTargetWillExit(this.runtime.targets[n]);
         }
         clearTimeout(this._bubbleTimeout);
