@@ -56,16 +56,16 @@ const generatorNameVariablePool = new VariablePool('gen');
 
 /**
  * @typedef Input
- * @property {() => string} asNumber
- * @property {() => string} asNumberOrNaN
- * @property {() => string} asString
- * @property {() => string} asBoolean
- * @property {() => string} asColor
- * @property {() => string} asUnknown
- * @property {() => string} asSafe
- * @property {() => boolean} isAlwaysNumber
- * @property {() => boolean} isAlwaysNumberOrNaN
- * @property {() => boolean} isNeverNumber
+ * @property {Function} asNumber Returns string
+ * @property {Function} asNumberOrNaN Returns string
+ * @property {Function} asString Returns string
+ * @property {Function} asBoolean Returns string
+ * @property {Function} asColor Returns string
+ * @property {Function} asUnknown Returns string
+ * @property {Function} asSafe Returns string
+ * @property {Function} isAlwaysNumber Returns boolean
+ * @property {Function} isAlwaysNumberOrNaN Returns boolean
+ * @property {Function} isNeverNumber Returns boolean
  */
 
 /**
@@ -175,7 +175,7 @@ class ConstantInput {
 
     asUnknown () {
         // Attempt to convert strings to numbers if it is unlikely to break things
-        if (typeof this.constantValue === 'number') {
+        if (typeof this.constantValue === 'number' || typeof this.constantValue === 'boolean') {
             // todo: handle NaN?
             return this.constantValue;
         }
@@ -360,7 +360,7 @@ class Frame {
          */
         this.isLastBlock = false;
 
-        this.overrideLoop = overrideLoop 
+        this.overrideLoop = overrideLoop
 
         /**
          * General important data that needs to be carried down from other threads.
@@ -391,9 +391,9 @@ class Frame {
 
 class JSGenerator {
     /**
-     * @param {IntermediateScript} script
-     * @param {IntermediateRepresentation} ir
-     * @param {Target} target
+     * @param {IntermediateScript} script The generated IR script
+     * @param {IntermediateRepresentation} ir The IR generator
+     * @param {Target} target The target to generate code for
      */
     constructor (script, ir, target) {
         this.script = script;
@@ -509,7 +509,7 @@ class JSGenerator {
         for (let i = this.frames.length - 1; i >= 0; i--) {
             const frame = this.frames[i];
             if (frame.overrideLoop) {
-                return frame.isLoop
+                return false;
             }
             if (!frame.isLastBlock) {
                 return false;
@@ -1641,13 +1641,14 @@ class JSGenerator {
         case 'list.deleteAll':
             this.source += `${this.referenceVariable(node.list)}.value = [];\n`;
             break;
-        case 'list.shift':
+        case 'list.shift': {
             const list = this.referenceVariable(node.list);
             const index = this.descendInput(node.index).asNumber();
             if (index <= 0) break;
-            this.source += `${list}.value = ${list}.value.slice(${index});\n`
-            this.source += `${list}._monitorUpToDate = false;\n`
-            break
+            this.source += `${list}.value = ${list}.value.slice(${index});\n`;
+            this.source += `${list}._monitorUpToDate = false;\n`;
+            break;
+        }
         case 'list.hide':
             this.source += `runtime.monitorBlocks.changeBlock({ id: "${sanitize(node.list.id)}", element: "checkbox", value: false }, runtime);\n`;
             break;
@@ -1696,7 +1697,7 @@ class JSGenerator {
             }
             break;
         case 'looks.clearEffects':
-            this.source += 'target.clearEffects();\nruntime.ext_scratch3_looks._resetBubbles(target)\n';
+            this.source += 'target.clearEffects();\nruntime.ext_scratch3_looks._resetBubbles(target);\n';
             break;
         case 'looks.changeEffect':
             if (this.target.effects.hasOwnProperty(node.effect)) {
@@ -2083,8 +2084,8 @@ class JSGenerator {
 
     /**
      * Compile a Record of input objects into a safe JS string.
-     * @param {Record<string, unknown>} inputs
-     * @returns {string}
+     * @param {Record<string, unknown>} inputs The record to decend
+     * @returns {string} The stringified result
      */
     descendInputRecord (inputs) {
         let result = '{';
@@ -2305,7 +2306,6 @@ class JSGenerator {
         script += `if (thread.spoofing) {\n`;
         script += `target = thread.spoofTarget;\n`;
         script += `};\n`;
-        
         if (!this.isProcedure) {
             script += 'try {\n';
         }

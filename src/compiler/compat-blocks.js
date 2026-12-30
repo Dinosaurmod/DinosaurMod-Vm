@@ -79,6 +79,7 @@ const statementBlocks = [
     'sound_play_at_seconds_until_done',
     'sound_pauseallsounds',
     'argument_reporter_command',
+    'looks_changestretchby',
 
     'event_whenlesserthan',
     'data_shufflelist',
@@ -88,7 +89,7 @@ const statementBlocks = [
     'looks_shout',
     'looks_shoutforsecs',
     'operator_forceBooleanTo',
-    'event_whenkeyreleased',
+    'event_whenkeyreleased'
 ];
 
 const outputBlocks = [

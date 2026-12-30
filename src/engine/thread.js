@@ -203,6 +203,8 @@ class Thread {
 
         this.isCompiled = false;
 
+        this.originalStatus = null;
+
         // compiler data
         // these values only make sense if isCompiled == true
         this.timer = null;
@@ -212,7 +214,7 @@ class Thread {
          */
         this.generator = null;
         /**
-         * @type {Object.<string, import('../compiler/compile').CompiledScript>}
+         * @type {Object.<string, !CompiledScript>}
          */
         this.procedures = null;
         this.executableHat = false;
@@ -416,9 +418,11 @@ class Thread {
      * unpause this thread
      */
     play () {
+        if (this.originalStatus === null) return;
+
         const dt = Timer.nowObj.now() - this.pauseTime;
         this.status = this.originalStatus;
-        
+
         // reference the SA/TurboWarp pause addon for this
         // we need to update compat & execution context timers when unpausing
         const stackFrame = this.peekStackFrame();
@@ -431,6 +435,7 @@ class Thread {
         }
         
         if (this.timer) this.timer.play();
+        this.originalStatus = null;
     }
 
 

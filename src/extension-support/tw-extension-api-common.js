@@ -99,6 +99,7 @@ class Timers {
         return this.timers;
     }
 }
+const external = require('./tw-external');
 
 const Scratch = {
     ArgumentType,
@@ -110,6 +111,7 @@ const Scratch = {
     Cast,
     Clone,
     Color,
+    external,
     Timers: new Timers
 };
 

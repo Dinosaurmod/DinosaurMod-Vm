@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 const ArgumentType = require('../../extension-support/argument-type');
 const BlockType = require('../../extension-support/block-type');
 const TargetType = require('../../extension-support/target-type');
@@ -76,7 +77,7 @@ const LayerNames = {
     'back': StageLayering.SPRITE_LAYER
 };
 
-const parseArray = (string) => {
+const parseArray = string => {
     let array;
     try {
         array = JSON.parse(string);
@@ -216,18 +217,22 @@ class Scratch3PenBlocks {
      * @private
      */
     _getPenLayerID () {
-        if (this._penSkinId < 0 && this.runtime.renderer) {
-            this._penSkinId = this.runtime.renderer.createPenSkin();
-            this._penDrawableId = this.runtime.renderer.createDrawable(StageLayering.PEN_LAYER);
-            this.runtime.renderer.updateDrawableSkinId(this._penDrawableId, this._penSkinId);
+        const renderer = this.runtime.renderer;
+        if (this._penSkinId < 0 && renderer) {
+            this._penSkinId = renderer.createPenSkin();
+            this._penDrawableId = renderer.createDrawable(StageLayering.PEN_LAYER);
+            if (renderer.markDrawableAsNoninteractive) {
+                renderer.markDrawableAsNoninteractive(this._penDrawableId);
+            }
+            renderer.updateDrawableSkinId(this._penDrawableId, this._penSkinId);
 
             this.bitmapCanvas = document.createElement('canvas');
             this.bitmapCanvas.width = this.runtime.stageWidth;
             this.bitmapCanvas.height = this.runtime.stageHeight;
-            this.bitmapSkinID = this.runtime.renderer.createBitmapSkin(this.bitmapCanvas, 1);
-            this.bitmapDrawableID = this.runtime.renderer.createDrawable(StageLayering.PEN_LAYER);
-            this.runtime.renderer.updateDrawableSkinId(this.bitmapDrawableID, this.bitmapSkinID);
-            this.runtime.renderer.updateDrawableVisible(this.bitmapDrawableID, false);
+            this.bitmapSkinID = renderer.createBitmapSkin(this.bitmapCanvas, 1);
+            this.bitmapDrawableID = renderer.createDrawable(StageLayering.PEN_LAYER);
+            renderer.updateDrawableSkinId(this.bitmapDrawableID, this.bitmapSkinID);
+            renderer.updateDrawableVisible(this.bitmapDrawableID, false);
         }
         return this._penSkinId;
     }
@@ -311,6 +316,30 @@ class Scratch3PenBlocks {
         if (penSkinId >= 0) {
             this.runtime.renderer.penTranslate(penSkinId, 0, 0, 1, 0);
         }
+    }
+
+    /**
+     * Convert a Scratch RGB(A) color object to a canvas color string.
+     * If rgb.a exists use it
+     * otherwise fall back to current pen transparency
+     * @param {object} rgb
+     * @param {Target} [target]
+     * @returns {string}
+     * @private
+     */
+    _toCanvasColor (rgb, target) {
+        let alpha;
+
+        if (Object.prototype.hasOwnProperty.call(rgb, 'a')) {
+            alpha = rgb.a / 255;
+        } else if (target) {
+            const penState = this._getPenState(target);
+            alpha = this._transparencyToAlpha(penState.transparency);
+        } else {
+            alpha = 1;
+        }
+
+        return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
     }
 
     /**
@@ -1104,15 +1133,13 @@ class Scratch3PenBlocks {
     setPrintFontSize (args) {
         this.printTextAttribute.size = args.SIZE;
     }
-    setPrintFontColor (args) {
+    setPrintFontColor (args, util) {
         const rgb = Cast.toRgbColorObject(args.COLOR);
-        const hex = Color.rgbToHex(rgb);
-        this.printTextAttribute.color = hex;
+        this.printTextAttribute.color = this._toCanvasColor(rgb, util.target);
     }
-    setPrintFontStrokeColor (args) {
+    setPrintFontStrokeColor (args, util) {
         const rgb = Cast.toRgbColorObject(args.COLOR);
-        const hex = Color.rgbToHex(rgb);
-        this.printTextAttribute.strokeColor = hex;
+        this.printTextAttribute.strokeColor = this._toCanvasColor(rgb, util.target);
     }
     setPrintFontStrokeWidth (args) {
         this.printTextAttribute.strokeWidth = args.WIDTH;
@@ -1147,17 +1174,18 @@ class Scratch3PenBlocks {
         const image = this.preloadedImages[URI] ?? await new Promise((resolve, reject) => {
             const image = new Image();
             image.onload = () => resolve(image);
-            image.onerror = (err) => {
+            image.onerror = err => {
                 console.error('failed to load', URI, err);
                 reject('Image failed to load');
             };
+            image.crossOrigin = "anonymous";
             image.src = URI;
         });
 
         // protect the user from uninteligable errors that may be thrown but probably never will
-        if (!image.complete) throw new Error('the provided image never loaded')
-        if (image.width <= 0) throw new Error(`the image has an invalid width of ${image.width}`)
-        if (image.height <= 0) throw new Error(`the image has an invalid height of ${image.height}`)
+        if (!image.complete) throw new Error('the provided image never loaded');
+        if (image.width <= 0) throw new Error(`the image has an invalid width of ${image.width}`);
+        if (image.height <= 0) throw new Error(`the image has an invalid height of ${image.height}`);
         
         const ctx = this._getBitmapCanvas();
         // an error that really should never happen, but also shouldnt ever get to the user through here
@@ -1224,13 +1252,15 @@ class Scratch3PenBlocks {
         }
     }
 
-    drawRect (args) {
+    drawRect (args, util) {
         const ctx = this._getBitmapCanvas();
 
         const rgb = Cast.toRgbColorObject(args.COLOR);
-        const hex = Color.rgbToHex(rgb);
-        ctx.fillStyle = hex;
-        ctx.strokeStyle = ctx.fillStyle;
+        const color = this._toCanvasColor(rgb, util.target);
+
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+
         ctx.fillRect(args.X, -args.Y, args.WIDTH, args.HEIGHT);
 
         this._drawContextToPen(ctx);
@@ -1592,8 +1622,8 @@ class Scratch3PenBlocks {
         const ctx = this._getBitmapCanvas();
 
         const rgb = Cast.toRgbColorObject(args.COLOR);
-        const hex = Color.rgbToHex(rgb);
-        ctx.fillStyle = hex;
+
+        ctx.fillStyle = this._toCanvasColor(rgb, util.target);
         ctx.strokeStyle = penColor;
         ctx.lineWidth = penAttributes.diameter;
 
@@ -1603,6 +1633,7 @@ class Scratch3PenBlocks {
             ctx.lineTo(pos.x, -pos.y);
         }
         ctx.closePath();
+
         if (penState.penDown) ctx.stroke();
         ctx.fill();
 

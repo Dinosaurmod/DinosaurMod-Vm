@@ -3,6 +3,32 @@ const ArgumentType = require('../../extension-support/argument-type');
 const Cast = require('../../util/cast');
 const uid = require('../../util/uid');
 
+const serialize = v => {
+    if (typeof v == "object" && v != null && typeof v.customId == "string") {
+        try {
+            return JSON.stringify({
+                customType: true,
+                typeId: v.customId,
+                serialized: vm.runtime.serializers[v.customId].serialize(v)
+            });
+        } catch (e) {}
+    }
+    return JSON.stringify(Cast.toString(v));
+};
+
+const deserialize = v => {
+    try {
+        let parsed = JSON.parse(v);
+        if (typeof parsed == "object" && parsed != null && parsed.customType === true) {
+            try {
+                return vm.runtime.serializers[parsed.typeId].deserialize(parsed.serialized);
+            } catch (e) {}
+        }
+        return parsed;
+    } catch (e) {}
+    return v;
+}
+
 /**
  * Class for storage blocks
  * @constructor
@@ -52,6 +78,7 @@ class JgStorageBlocks {
                     text: 'get [KEY]',
                     disableMonitor: true,
                     blockType: BlockType.REPORTER,
+                    allowDropAnywhere: true,
                     arguments: {
                         KEY: {
                             type: ArgumentType.STRING,
@@ -70,6 +97,7 @@ class JgStorageBlocks {
                         },
                         VALUE: {
                             type: ArgumentType.STRING,
+                            exemptFromNormalization: true,
                             defaultValue: "value"
                         },
                     }
@@ -100,6 +128,7 @@ class JgStorageBlocks {
                     text: 'get uploaded project [KEY]',
                     disableMonitor: true,
                     blockType: BlockType.REPORTER,
+                    allowDropAnywhere: true,
                     arguments: {
                         KEY: {
                             type: ArgumentType.STRING,
@@ -118,6 +147,7 @@ class JgStorageBlocks {
                         },
                         VALUE: {
                             type: ArgumentType.STRING,
+                            exemptFromNormalization: true,
                             defaultValue: "value"
                         },
                     }
@@ -148,6 +178,7 @@ class JgStorageBlocks {
                     text: 'get local project [KEY]',
                     disableMonitor: true,
                     blockType: BlockType.REPORTER,
+                    allowDropAnywhere: true,
                     arguments: {
                         KEY: {
                             type: ArgumentType.STRING,
@@ -166,6 +197,7 @@ class JgStorageBlocks {
                         },
                         VALUE: {
                             type: ArgumentType.STRING,
+                            exemptFromNormalization: true,
                             defaultValue: "value"
                         },
                     }
@@ -251,6 +283,7 @@ class JgStorageBlocks {
                         },
                         VALUE: {
                             type: ArgumentType.STRING,
+                            exemptFromNormalization: true,
                             defaultValue: "value"
                         },
                     }
@@ -363,14 +396,13 @@ class JgStorageBlocks {
         const key = this.getPrefix() + Cast.toString(args.KEY);
 
         const returned = localStorage.getItem(key);
-        if (returned === null) return "";
-        return Cast.toString(returned);
+        return deserialize(returned);
     }
     setValue(args) {
         const key = this.getPrefix() + Cast.toString(args.KEY);
-        const value = Cast.toString(args.VALUE);
+        const value = args.VALUE;
 
-        return localStorage.setItem(key, value);
+        return localStorage.setItem(key, serialize(value));
     }
     deleteValue(args) {
         const key = this.getPrefix() + Cast.toString(args.KEY);
@@ -386,14 +418,13 @@ class JgStorageBlocks {
         const key = this.getPrefix(this.getProjectId()) + Cast.toString(args.KEY);
 
         const returned = localStorage.getItem(key);
-        if (returned === null) return "";
-        return Cast.toString(returned);
+        return deserialize(returned);
     }
     setProjectValue(args) {
         const key = this.getPrefix(this.getProjectId()) + Cast.toString(args.KEY);
-        const value = Cast.toString(args.VALUE);
+        const value = args.VALUE;
 
-        return localStorage.setItem(key, value);
+        return localStorage.setItem(key, serialize(value));
     }
     deleteProjectValue(args) {
         const key = this.getPrefix(this.getProjectId()) + Cast.toString(args.KEY);
@@ -409,14 +440,13 @@ class JgStorageBlocks {
         const key = this.getPrefix(this.uniquePrefix) + Cast.toString(args.KEY);
 
         const returned = localStorage.getItem(key);
-        if (returned === null) return "";
-        return Cast.toString(returned);
+        return deserialize(returned);
     }
     setUniqueValue(args) {
         const key = this.getPrefix(this.uniquePrefix) + Cast.toString(args.KEY);
-        const value = Cast.toString(args.VALUE);
+        const value = args.VALUE;
 
-        return localStorage.setItem(key, value);
+        return localStorage.setItem(key, serialize(value));
     }
     deleteUniqueValue(args) {
         const key = this.getPrefix(this.uniquePrefix) + Cast.toString(args.KEY);
@@ -457,14 +487,14 @@ class JgStorageBlocks {
         return this.serverError;
     }
 
-    getServerValue(args) {
+    async getServerValue(args) {
         const key = Cast.toString(args.KEY);
 
-        return this.runPenguinWebRequest(`${this.currentServer}get?key=${key}${this.useGlobal ? "" : `&project=${this.getProjectId()}`}`, null, "");
+        return deserialize(await this.runPenguinWebRequest(`${this.currentServer}get?key=${key}${this.useGlobal ? "" : `&project=${this.getProjectId()}`}`, null, ""));
     }
     setServerValue(args) {
         const key = Cast.toString(args.KEY);
-        const value = Cast.toString(args.VALUE);
+        const value = serialize(args.VALUE);
 
         return this.runPenguinWebRequest(`${this.currentServer}set?key=${key}${this.useGlobal ? "" : `&project=${this.getProjectId()}`}`, {
             method: "POST",

@@ -286,6 +286,16 @@ class JgDevBlocks {
                     blockType: BlockType.REPORTER
                 },
                 {
+                    opcode: 'varvarvavvarvar',
+                    text: 'varibles!?!?!??!?!?!?!?!!!?!?! but fixed [variable]',
+                    arguments: {
+                        variable: {
+                            menu: 'variableButDefaulted'
+                        }
+                    },
+                    blockType: BlockType.REPORTER
+                },
+                {
                     opcode: 'green',
                     text: 'im literally just green',
                     blockType: BlockType.REPORTER,
@@ -313,6 +323,33 @@ class JgDevBlocks {
                         DUPLIC: {
                             type: ArgumentType.STRING,
                             fillIn: 'duplicato',
+                        }
+                    }
+                },
+                {
+                    opcode: 'variable',
+                    blockType: BlockType.REPORTER,
+                    text: '[var]',
+                    arguments: {
+                        var: {
+                            menu: 'variableInternal'
+                        }
+                    },
+                    canDragDuplicate: true,
+                    disableMonitor: true,
+                    hideFromPalette: true
+                },
+                {
+                    opcode: 'theheheuoihew9h9666',
+                    blockType: BlockType.COMMAND,
+                    text: 'This block will appear in the penguinmod wiki [SEP] [DUPLIC]',
+                    arguments: {
+                        SEP: {
+                            type: ArgumentType.SEPERATOR,
+                        },
+                        DUPLIC: {
+                            type: ArgumentType.STRING,
+                            fillIn: 'variable',
                         }
                     }
                 },
@@ -757,7 +794,13 @@ class JgDevBlocks {
             ],
             menus: {
                 variableInternal: {
-                    variableType: 'scalar'
+                    variableType: 'scalar',
+                    defaultName: 'my variable'
+                },
+                variableButDefaulted: {
+                    acceptReporters: true,
+                    variableType: 'broadcast_msg',
+                    defaultName: 'message1'
                 },
                 variable: "getVariablesMenu",
                 numericTypeableTest: {
@@ -907,6 +950,9 @@ class JgDevBlocks {
     }
 
     varvarvavvarvarvar(args) {
+        return JSON.stringify(args);
+    }
+    varvarvavvarvar(args) {
         return JSON.stringify(args);
     }
 
@@ -1157,7 +1203,9 @@ class JgDevBlocks {
     duplicato() {
         return 0
     }
-    theheheuoihew9h9() {}
+    variable(args) { return args.var; }
+    theheheuoihew9h9(args) { console.log(args); }
+    theheheuoihew9h9666(args) { console.log(args); }
     docsScreenshotBlock() {
         return 0
     }
