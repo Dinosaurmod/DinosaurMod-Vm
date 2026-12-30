@@ -220,7 +220,7 @@ class Scratch3LooksBlocks {
         for (let n = 0; n < this.runtime.targets.length; n++) {
             const bubbleState = this._getBubbleState(this.runtime.targets[n]);
             bubbleState.text = '';
-            this.currentlyDisplayingInBubble[target] = bubbleState.text;
+            this.currentlyDisplayingInBubble[this.runtime.targets[n]] = bubbleState.text;
             this._onTargetWillExit(this.runtime.targets[n]);
         }
         clearTimeout(this._bubbleTimeout);
